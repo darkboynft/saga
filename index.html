@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Saga de los Reinos – Fase 1</title>
+<meta name="theme-color" content="#1b1f3a">
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="joy"><div id="joyBase"><div id="joyKnob"></div></div></div>
+<div id="btns">
+  <button data-act="jump" class="b big">Saltar</button>
+  <button data-act="attack" class="b">Atacar</button>
+  <button data-act="skill" class="b">Magia</button>
+</div>
+<button id="pauseBtn" class="chip" data-act="pause">II</button>
+<button id="mute" class="chip">♪</button>
+<button id="fs" class="chip">Pantalla completa</button>
+<div id="start" class="screen"><h1>Saga de los Reinos</h1><div class="sub">Plataformas de fantasía épica</div><p>Toca para empezar</p><small>Flechas/WASD · Espacio saltar · J atacar · F pantalla completa</small></div>
+<div id="load" class="screen" hidden><h1>Cargando…</h1><div id="bar"><i id="barf"></i></div><p id="tip"></p></div>
+<div id="sel" class="screen" hidden></div>
+<div id="end" class="screen" hidden></div>
+<div id="set" class="screen" hidden></div>
+<div id="toast"></div>
+<button id="inst" class="chip" hidden>Instalar juego</button>
+<div id="pause" class="screen" hidden><h1>Pausa</h1><p>Toca para continuar</p></div>
+<div id="rotate" class="screen"><h1>Gira el dispositivo</h1><p>Este juego se juega en horizontal</p></div>
+<div id="err" hidden></div>
+<script>setTimeout(function(){if(!window.__ok){var e=document.getElementById('err');e.hidden=false;e.textContent='No se han cargado los scripts. Comprueba que existen TODOS los archivos de js/ (characters.js, enemies.js...), pulsa Ctrl+F5 para limpiar la caché y abre el juego desde un servidor, no con doble clic. Detalles en F12 > Consola.';}},3000)</script>
+<script type="module" src="js/main.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+// Service worker: cache-first. Sube la versión V en cada publicación para que los jugadores reciban los cambios.
+const V='saga-v1',FILES=['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg', 'js/audio.js', 'js/characters.js', 'js/enemies.js', 'js/engine.js', 'js/gamepad.js', 'js/i18n.js', 'js/input.js', 'js/levels.js', 'js/main.js', 'js/particles.js', 'js/player.js', 'js/settings.js', 'js/storage.js', 'js/touch.js'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(r=>r||fetch(e.request).then(res=>{const cp=res.clone();caches.open(V).then(c=>c.put(e.request,cp));return res;}).catch(()=>caches.match('index.html'))));});
