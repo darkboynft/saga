@@ -1,6 +1,7 @@
 import {fx} from './particles.js';
 import {data} from './storage.js';
 export const KINDS=['shield','speed','magnet','jump','dbl','weapon','shield','inv','life'];
+const HH={orc:44,archer:44,brute:46,snake:18,spider:24,goblin:30,warg:32,golem:56};
 export const ITEMS={shield:['#4aa3ff','S'],speed:['#ffd23a','V'],jump:['#6ad34a','J'],magnet:['#e8404f','M'],dbl:['#ff8a2f','2'],inv:['#c06aff','I'],weapon:['#ffffff','T'],life:['#ff6ab0','+1'],key:['#f2c14e','K']};
 export const T=36,EXT=110,CUT=50,COLS=110+EXT,ROWS=15; // niveles 2x más largos: se insertan EXT columnas en CUT
 // Temas visuales por nivel (1 Valle Verde, 2 Bosque Antiguo)
@@ -11,10 +12,10 @@ const TH=[{sky:['#5fa8e8','#cfeaf7'],hills:['#9ab6d8','#6f9bb0','#4f8a62'],grass
           {sky:['#2a0f0f','#d0602a'],hills:['#4a1a14','#35120e','#220c0a'],grass:'#6a5a5a',d1:'#4a2a22',d2:'#3e231c'}];
 // Nivel de prueba: suelo, fosos, plataformas y un pozo para practicar salto de pared.
 export class Level{
-  constructor(id=1){this.id=id;this.th=TH[id-1];this.t=new Uint8Array(COLS*ROWS);this.items=[];this.springs=[];this.winds=[];this.rocks=[];this.geys=[];this.shots=[];this.build();this.extras();this.extend();this.scanBlocks();this.cache=this.bake();this.layers=[0,1,2].map(i=>this.hills(i));}
+  constructor(id=1){this.id=id;this.th=TH[id-1];this.t=new Uint8Array(COLS*ROWS);this.items=[];this.springs=[];this.winds=[];this.rocks=[];this.geys=[];this.shots=[];this.arenas=[];this.levers=[];this.build();this.extras();this.extend();this.scanBlocks();this.cache=this.bake();this.layers=[0,1,2].map(i=>this.hills(i));}
   set(c,r,v=1){if(c>=0&&c<COLS&&r>=0&&r<ROWS)this.t[r*COLS+c]=v;}
   rect(c,r,w,h){for(let i=0;i<w;i++)for(let j=0;j<h;j++)this.set(c+i,r+j);}
-  solid(c,r){if(c<0||c>=COLS)return true;if(r<0||r>=ROWS)return false;const v=this.t[r*COLS+c];return v===1||v===5||v===6||v===8;}
+  solid(c,r){if(c<0||c>=COLS)return true;if(r<0||r>=ROWS)return false;const v=this.t[r*COLS+c];return v===1||v===5||v===6||v===8||v===9;}
   // Nivel 2: más plataformas en altura ("ramas") y tres fosos.
   build2(){this.rect(0,13,COLS,2);for(const [a,b] of [[24,4],[56,5],[84,4]])for(let c=a;c<a+b;c++){this.set(c,13,0);this.set(c,14,0);}
     for(const [c,r,w] of [[10,10,3],[16,8,3],[20,6,3],[28,9,3],[34,7,3],[40,10,6],[48,8,3],[52,6,3],[60,9,3],[66,7,3],[72,10,4],[78,8,3],[88,10,3],[92,8,3],[97,10,6]])this.rect(c,r,w,1);
