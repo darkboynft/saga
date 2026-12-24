@@ -7,4 +7,5 @@ export const CHARS=[
  {id:'centaur',name:'Centauro',w:'bow',sp:'charge',spName:'Carga a galope',skin:'#e8b48a',cloth:'#a0622d',hair:'#4a2a14',hp:4,spd:340,jmp:540,dmg:2,sc:1.05,st:[4,5,3,3,5]},
  {id:'minotaur',name:'Minotauro',w:'axe',sp:'charge',spName:'Embestida',skin:'#8a5a3a',cloth:'#8a2f2f',hair:'#2a1a12',hp:6,spd:210,jmp:520,dmg:3,sc:1.1,st:[5,2,2,5,2]}];
 export const ALT={elf:['#7a5bd6','#c0e0ff'],dwarf:['#3b6fd6','#e8e0d0'],hobbit:['#b5532f','#2a1a12'],human:['#8a2f2f','#e8d27a'],centaur:['#3b6fd6','#d9d9d9'],minotaur:['#2f6a8a','#6a6a6a']}; // colores alternativos (se desbloquean al pasar el nivel 3)
+export const BIO={elf:'Arquera ágil de los bosques. Dispara sin descanso.',dwarf:'Fuerte como la roca. Lento, pero casi imparable.',hobbit:'Pequeño, veloz y el mejor saltador del reino.',human:'Guerrero equilibrado, con espada y valor.',centaur:'Mitad hombre, mitad caballo: el más veloz.',minotaur:'Fuerza bruta. Rompe muros y aguanta golpes.'};
 export const STATS=['Vida','Velocidad','Salto','Daño','Alcance'];

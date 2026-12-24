@@ -4,9 +4,10 @@ import {fx} from './particles.js';
 import {input,rebuild} from './input.js';
 import {touchCfg,setLefty} from './touch.js';
 import {tr,trDom} from './i18n.js';
+import {CHARS} from './characters.js';
 export const hooks={lang:()=>{}};
-const QUAL=[1,.6,.3],ACT=[['left','Izquierda'],['right','Derecha'],['jump','Saltar'],['attack','Atacar'],['skill','Habilidad']];
-export const ACH=[['first_kill','Primera sangre'],['coins50','Tesoro de dragón'],['boss','Cazajefes'],['boss_nohit','Intocable'],['nofall','Sin tropiezos'],['end','Salvador de los Reinos']];
+const QUAL=[1,.6,.3],ACT=[['left','Izquierda'],['right','Derecha'],['jump','Saltar'],['attack','Atacar'],['skill','Habilidad'],['dodge','Esquiva']];
+export const ACH=[['first_kill','Primera sangre'],['coins50','Tesoro de dragón'],['boss','Cazajefes'],['boss_nohit','Intocable'],['nofall','Sin tropiezos'],['end','Salvador de los Reinos'],['combo5','Imparable']];
 // Aplica los ajustes guardados: volúmenes, calidad de partículas, tamaño/opacidad táctil, zurdo, contraste.
 export function applySettings(){const s=data.set;audio.vol('music',s.music);audio.vol('sfx',s.sfx);audio.vol('amb',s.amb);fx.scale=QUAL[s.quality]*(s.motion?.4:1);
   const r=document.documentElement.style;r.setProperty('--btn',s.tsize+'px');r.setProperty('--op',s.topa);document.body.classList.toggle('contrast',s.contrast);touchCfg.haptic=s.haptic;setLefty(s.lefty);}
@@ -32,3 +33,7 @@ export function openSettings(done){const e=document.getElementById('set'),s=data
   q('[data-a]').forEach(b=>b.onclick=()=>{b.textContent=tr('Pulsa una tecla…');input.capture=c=>{s.keys[b.dataset.a]=[c];rebuild();save();openSettings(done);};});
   let sure=0;document.getElementById('erase').onclick=function(){if(!sure++){this.textContent=tr('¿Seguro? Pulsa de nuevo');return;}resetData();applySettings();rebuild();toast(tr('Datos borrados'));openSettings(done);};
   document.getElementById('sclose').onclick=()=>{input.capture=null;e.hidden=true;if(done)done();};trDom(e);}
+export function openRecords(){const e=document.getElementById('set');e.hidden=false;
+  const rows=[1,2,3,4,5].map(n=>`<tr><th>${tr('Nivel')} ${n}</th>${CHARS.map(c=>`<td>${data.rec[n+'_'+c.id]||'–'}</td>`).join('')}<td>${data.rec['t'+n]?data.rec['t'+n].toFixed(1)+'s':'–'}</td></tr>`).join('');
+  e.innerHTML=`<h1>Récords</h1><table id="rt"><tr><th></th>${CHARS.map(c=>`<th>${tr(c.name)}</th>`).join('')}<th>${tr('Contrarreloj')}</th></tr>${rows}</table><div><button class="bt" id="sclose">Volver</button></div>`;
+  document.getElementById('sclose').onclick=()=>{e.hidden=true;};trDom(e);}

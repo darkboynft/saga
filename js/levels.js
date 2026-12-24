@@ -3,7 +3,7 @@ import {data} from './storage.js';
 export const KINDS=['shield','speed','magnet','jump','dbl','weapon','shield','inv','life'];
 const HH={orc:44,archer:44,brute:46,snake:18,spider:24,goblin:30,warg:32,golem:56};
 export const ITEMS={shield:['#4aa3ff','S'],speed:['#ffd23a','V'],jump:['#6ad34a','J'],magnet:['#e8404f','M'],dbl:['#ff8a2f','2'],inv:['#c06aff','I'],weapon:['#ffffff','T'],life:['#ff6ab0','+1'],key:['#f2c14e','K']};
-export const T=36,EXT=110,CUT=50,COLS=110+EXT,ROWS=15; // niveles 2x más largos: se insertan EXT columnas en CUT
+export const T=36,EXT=190,CUT=50,COLS=110+EXT,ROWS=15; // niveles 2x más largos: se insertan EXT columnas en CUT
 // Temas visuales por nivel (1 Valle Verde, 2 Bosque Antiguo)
 const TH=[{sky:['#5fa8e8','#cfeaf7'],hills:['#9ab6d8','#6f9bb0','#4f8a62'],grass:'#4fb04a',d1:'#8a5a34',d2:'#7d5130'},
           {sky:['#1d3b2a','#7aa87a'],hills:['#2c5a3a','#1f4a2e','#143a22'],grass:'#2e8a3e',d1:'#5a4030',d2:'#4e3628'},
@@ -28,10 +28,12 @@ export class Level{
     if(b.k===5){this.brk(b);return 'break';}return null;}return null;}
   breakRect(x,y,w,h){let n=0;for(const b of this.blocks.slice())if(b.k===5&&x<(b.c+1)*T&&x+w>b.c*T&&y<(b.r+1)*T&&y+h>b.r*T){this.brk(b);n++;}return n;}
   drawObjs(ctx,cx,t){ctx.lineWidth=3;ctx.strokeStyle='#1b1228';ctx.textAlign='center';
-    for(const b of this.blocks){const x=b.c*T-cx;if(x<-T||x>960)continue;const y=b.r*T;ctx.fillStyle=b.k===5?'#a8683a':b.k===8?'#6a3f1e':b.used?'#6a6a72':'#f2c14e';ctx.fillRect(x,y,T,T);ctx.strokeRect(x+1.5,y+1.5,T-3,T-3);
+    for(const b of this.blocks){const x=b.c*T-cx;if(x<-T||x>960)continue;const y=b.r*T;ctx.fillStyle=b.k===5?'#a8683a':b.k===8?(b.arena?'#7a2a2a':'#6a3f1e'):b.used?'#6a6a72':'#f2c14e';ctx.fillRect(x,y,T,T);ctx.strokeRect(x+1.5,y+1.5,T-3,T-3);
       if(b.k===5){ctx.beginPath();ctx.moveTo(x,y+T/2);ctx.lineTo(x+T,y+T/2);ctx.moveTo(x+T/2,y);ctx.lineTo(x+T/2,y+T/2);ctx.stroke();}
       else if(b.k===8){ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.arc(x+T/2,y+T/2,5,0,6.3);ctx.fill();}else if(!b.used){ctx.fillStyle='#1b1228';ctx.font='bold 22px Georgia';ctx.fillText('?',x+T/2,y+26);}}
     for(const s of this.springs){const x=s.x-cx;if(x<-T||x>960)continue;s.t=Math.max(0,s.t-1/60);const h=s.t>0?8:18;ctx.beginPath();ctx.moveTo(x+6,s.y+12);for(let i=0;i<6;i++)ctx.lineTo(x+6+(i%2?20:0)+4,s.y+12-h*(i+1)/6);ctx.stroke();ctx.fillStyle='#e8404f';ctx.fillRect(x+4,s.y+8-h,T-8,5);ctx.strokeRect(x+4,s.y+8-h,T-8,5);}
+    for(const lv of this.levers){const x=lv.x-cx;if(x<-30||x>990)continue;ctx.fillStyle='#6a6a72';ctx.strokeStyle='#1b1228';ctx.lineWidth=3;ctx.fillRect(x-10,lv.y-8,20,8);ctx.strokeRect(x-10,lv.y-8,20,8);
+      ctx.strokeStyle='#f2c14e';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,lv.y-8);ctx.lineTo(x+(lv.on?14:-14),lv.y-30);ctx.stroke();ctx.fillStyle=lv.on?'#6ad34a':'#e8404f';ctx.beginPath();ctx.arc(x+(lv.on?14:-14),lv.y-30,5,0,6.3);ctx.fill();}
     for(const r of this.rocks){const x=r.x-cx+(r.sh||0);if(x<-30||x>990)continue;ctx.fillStyle='#7a7a88';ctx.strokeStyle='#1b1228';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-16,r.y-14);ctx.lineTo(x+16,r.y-14);ctx.lineTo(x+8,r.y+16);ctx.lineTo(x-8,r.y+16);ctx.closePath();ctx.fill();ctx.stroke();}
     ctx.font='bold 13px Georgia';
     for(const it of this.items){if(it.got)continue;const x=it.x-cx;if(x<-30||x>990)continue;const [col,l]=ITEMS[it.k],y=it.y+Math.sin(t*3+it.x)*4,i=KINDS.indexOf(it.k)%3; // forma + letra: legible sin depender del color
@@ -59,6 +61,10 @@ export class Level{
     else{ctx.fillStyle='#ff9a2f';for(let i=0;i<6;i++){const k=(t*.8+i/6)%1;ctx.globalAlpha=1-k;ctx.beginPath();ctx.arc(gx+Math.sin(i*2.1)*40,gy-k*H,3,0,6.3);ctx.fill();}ctx.globalAlpha=1;ctx.fillStyle='#e8d6b0';ctx.strokeStyle='#1b1228';ctx.lineWidth=3;for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(gx+s*(Wd/2),gy-H+26);ctx.lineTo(gx+s*(Wd/2+22),gy-H-10);ctx.lineTo(gx+s*(Wd/2-8),gy-H+14);ctx.closePath();ctx.fill();ctx.stroke();}}
     ctx.restore();}
   openDoors(c){for(const b of this.blocks.slice())if(b.k===8&&b.c===c)this.brk(b);}
+  waveSpawns(a,w){return[0,1,2].map(i=>{const k=a.pool[Math.floor(Math.random()*a.pool.length)];return[k,(a.c0+4+i*4+(w%2)*2)*T,k==='bat'||k==='ghost'?8*T:13*T-HH[k]];});}
+  lock(a){for(const c of[a.c0,a.c1])for(let r=6;r<13;r++){this.t[r*COLS+c]=8;this.blocks.push({c,r,k:8,used:false,arena:true});}}
+  unlock(a){for(const b of this.blocks.slice())if(b.arena&&(b.c===a.c0||b.c===a.c1))this.brk(b);}
+  ice(x,y){const c=Math.floor(x/T),r=Math.floor(y/T);return c>=0&&c<COLS&&r>=0&&r<ROWS&&this.t[r*COLS+c]===9;}
   haz(x,y,w,h){let m=0;for(let r=Math.floor(y/T);r<=Math.floor((y+h-1)/T);r++)for(let c=Math.floor(x/T);c<=Math.floor((x+w-1)/T);c++)if(r>=0&&r<ROWS&&c>=0&&c<COLS){const v=this.t[r*COLS+c];m=Math.max(m,v===2?1:v===3?2:0);}return m;}
   // Nivel 3: minas con pinchos, fosos y plataformas bajas.
   build3(){this.rect(0,13,COLS,2);for(const [a,b] of [[20,3],[52,4],[76,3]])for(let c=a;c<a+b;c++){this.set(c,13,0);this.set(c,14,0);}
@@ -128,7 +134,7 @@ export class Level{
     const hh={orc:44,archer:44,brute:46,snake:18,spider:24,goblin:30,warg:32,golem:56};
     const sp=(col,n)=>{for(let i=0;i<n;i++){const k=pool[Math.floor(R()*pool.length)];this.spawns.push([k,(col+i*3)*T,k==='bat'?(7+Math.floor(R()*2))*T:k==='ghost'?8*T:g-hh[k]]);}};
     const coin=(c,r)=>this.coins.push({x:c*T+18,y:r*T,got:false});let c=CUT+3;
-    while(c<B-14){const k=Math.floor(R()*6);
+    while(c<B-14){const k=Math.floor(R()*9);
       if(id===3&&this.solid(c-3,13))this.torches.push(c-3);
       if(k===0){for(let i=0;i<3;i++){const r=[10,8,6][i];this.rect(c+i*4,r,3,1);coin(c+i*4+1,r-1);}if(R()<.35)this.hearts.push({x:(c+5)*T+18,y:7*T-30,got:false});sp(c+13,1);c+=15;}
       else if(k===1){const w=3+Math.floor(R()*3);for(let i=0;i<w;i++){const x=c+3+i;if(id===4){this.set(x,12,4);this.set(x,13,4);}else{this.set(x,13,id===5?3:0);this.set(x,14,id===5?3:0);}}
@@ -136,15 +142,23 @@ export class Level{
         coin(c+4,9);sp(c+w+6,1);if(id===5)this.geys.push({x:(c+3+w/2)*T,t:Math.random()*2});this.springs.push({x:(c+1)*T,y:13*T-12,w:T,t:0});this.items.push({x:(c+3+Math.floor(w/2))*T+18,y:6*T,k:KINDS[Math.floor(R()*KINDS.length)],got:false});c+=w+9;}
       else if(k===2){for(let i=0;i<3;i++)this.set(c+4+i,12,2);if(id===3)this.rocks.push({x:(c+5)*T,y:20,y0:20,vy:0,st:0,tm:0});for(let i=0;i<4;i++)coin(c+3+i,9);sp(c+10,2);c+=14;}
       else if(k===3){this.rect(c+4,10,2,3);coin(c+4,8);sp(c+8,2);c+=13;}
+      else if(k===6){// sala de combate: al entrar se cierran las puertas; 3 oleadas; al vencerlas se abren y hay recompensa
+        this.arenas.push({c0:c+1,c1:c+16,st:0,wave:0,pool});for(let i=0;i<4;i++)coin(c+5+i*2,12);c+=19;}
+      else if(k===7){// tramo de vagoneta / almadía: plataforma que va y viene sobre un foso largo
+        for(let i=0;i<9;i++){const x=c+3+i;if(id===4){this.set(x,12,4);this.set(x,13,4);}else{this.set(x,13,id===5?3:0);this.set(x,14,id===5?3:0);}}
+        if(id===4)this.water.push({c0:c+3,c1:c+11,r:12});this.plats.push({x:(c+6)*T,x0:(c+6)*T,y:11*T,y0:11*T,w:108,h:14,type:'move',rng:3*T,spd:1,t:0,dx:0,dy:0,on:false});
+        for(let i=0;i<5;i++)coin(c+4+i,9);sp(c+15,1);c+=18;}
+      else if(k===8){// pista de hielo: se resbala; al final hay pinchos
+        if(id===5){sp(c+4,2);c+=14;}else{for(let i=0;i<12;i++)this.set(c+2+i,13,9);this.set(c+14,12,2);this.set(c+15,12,2);sp(c+6,2);c+=18;}}
       else if(k===5){// cámara secreta: la llave está en lo alto; la puerta (tile 8) se abre al tocarla con llave
-        this.rect(c,11,2,1);this.rect(c+2,9,2,1);this.items.push({x:(c+3)*T+18,y:8*T+8,k:'key',got:false});this.rect(c+6,10,7,1);this.set(c+6,11,8);this.set(c+6,12,8);this.rect(c+12,11,1,2);
+        this.rect(c,11,2,1);this.rect(c+2,9,2,1);if(R()<.5)this.items.push({x:(c+3)*T+18,y:8*T+8,k:'key',got:false});else this.levers.push({x:(c+3)*T+18,y:9*T,c:c+6,on:false}); // llave o palancathis.rect(c+6,10,7,1);this.set(c+6,11,8);this.set(c+6,12,8);this.rect(c+12,11,1,2);
         for(let i=0;i<4;i++)coin(c+7+i,12);this.items.push({x:(c+10)*T+18,y:12*T+8,k:KINDS[Math.floor(R()*KINDS.length)],got:false});c+=15;}
       else{sp(c+3,3);for(let i=0;i<5;i++)coin(c+2+i,11);this.set(c+4,9,5);this.set(c+5,9,6);this.set(c+6,9,5);if(id===2||id===5)this.winds.push({x0:c*T,x1:(c+14)*T,f:id===2?-700:700});c+=14;}}}
   // Tiles precacheados una sola vez en un canvas offscreen.
   bake(){const c=document.createElement('canvas');c.width=COLS*T;c.height=ROWS*T;const x=c.getContext('2d');x.lineWidth=3;x.strokeStyle='#2a1a12';
-    for(let r=0;r<ROWS;r++)for(let q=0;q<COLS;q++)if(this.t[r*COLS+q]===1){
-      x.fillStyle=(r+q)%2?this.th.d1:this.th.d2;x.fillRect(q*T,r*T,T,T);x.strokeRect(q*T+1.5,r*T+1.5,T-3,T-3);
-      if(!this.solid(q,r-1)){x.fillStyle=this.th.grass;x.fillRect(q*T,r*T,T,11);x.strokeRect(q*T+1.5,r*T+1.5,T-3,11);}}
+    for(let r=0;r<ROWS;r++)for(let q=0;q<COLS;q++)if(this.t[r*COLS+q]===1||this.t[r*COLS+q]===9){const ic=this.t[r*COLS+q]===9;
+      x.fillStyle=ic?((r+q)%2?'#9fd6ea':'#8cc8e0'):(r+q)%2?this.th.d1:this.th.d2;x.fillRect(q*T,r*T,T,T);x.strokeRect(q*T+1.5,r*T+1.5,T-3,T-3);
+      if(!this.solid(q,r-1)){x.fillStyle=ic?'#e8f8ff':this.th.grass;x.fillRect(q*T,r*T,T,11);x.strokeRect(q*T+1.5,r*T+1.5,T-3,11);}}
     for(let r=0;r<ROWS;r++)for(let q=0;q<COLS;q++){const v=this.t[r*COLS+q],X=q*T,Y=r*T;// tiles de peligro: 2 pinchos, 3 lava
       if(v===2){x.fillStyle='#c9ced8';for(let k=0;k<3;k++){x.beginPath();x.moveTo(X+k*12,Y+T);x.lineTo(X+k*12+6,Y+8);x.lineTo(X+k*12+12,Y+T);x.fill();x.stroke();}}
       if(v===3){x.fillStyle='#ff5a1f';x.fillRect(X,Y+6,T,T-6);x.fillStyle='#ffc23a';x.fillRect(X,Y+6,T,6);}}

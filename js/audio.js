@@ -1,6 +1,6 @@
 // Audio 100 % sintetizado con Web Audio (osciladores, ruido, filtros, envolventes, LFO, reverb): sin archivos externos.
 // Buses: música / efectos / ambiente -> reverb opcional -> filtro (efecto "bajo el agua") -> compresor -> salida.
-let ctx,lp,comp,master,verb,wet,noiseBuf,cur=null,amb=null,want=null,muted=false,voices=0,pos=null,camX=480,combo=0,comboT=0,lvl=1,inten=0,under=false;
+let ctx,lp,comp,master,verb,wet,noiseBuf,cur=null,amb=null,want=null,muted=false,voices=0,pos=null,camX=480,combo=0,comboT=0,lvl=1,inten=0,under=false,icy=false;
 const bus={},vol={music:.55,sfx:.8,amb:.5},rnd=a=>Math.random()*a;
 function init(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   ctx=new AC();comp=ctx.createDynamicsCompressor();lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=20000;
@@ -22,7 +22,7 @@ function noise(dur,f,v=.2,type='lowpass',slide=0,b='sfx',t0=0){if(!ctx||voices>2
   s.buffer=noiseBuf;fl.type=type;fl.frequency.setValueAtTime(f,t);if(slide)fl.frequency.exponentialRampToValueAtTime(Math.max(40,f*slide),t+dur);
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(fl);fl.connect(g);g.connect(dest(b));s.start(t,rnd(1));s.stop(t+dur+.02);}
 const R={jump:()=>tone(330,.18,'square',.12,2),djump:()=>tone(440,.2,'square',.12,2.4),land:()=>noise(.1,400,.15),
- step:()=>noise(.05,[1200,500,900,600,700][lvl-1]||800,.04,'bandpass'),
+ step:()=>noise(.05,icy?3800:[1200,500,900,600,700][lvl-1]||800,icy?.06:.04,'bandpass'),
  atk_sword:()=>{noise(.15,3000,.12,'bandpass',.3);tone(500,.12,'sawtooth',.06,.5);},atk_axe:()=>{noise(.22,600,.2,'lowpass',.3);tone(120,.2,'sawtooth',.1,.5);},
  atk_dagger:()=>noise(.08,4500,.1,'bandpass',.4),atk_bow:()=>{tone(220,.1,'triangle',.1,3);noise(.12,2500,.06,'highpass');},bow:()=>tone(260,.1,'triangle',.08,2.5),
  special:()=>{tone(200,.5,'sawtooth',.12,4);tone(400,.5,'square',.06,3,'sfx',.05);},hurt:()=>{tone(300,.25,'sawtooth',.2,.4,'sfx',0,1);noise(.15,800,.15);},
@@ -30,7 +30,16 @@ const R={jump:()=>tone(330,.18,'square',.12,2),djump:()=>tone(440,.2,'square',.1
  coin:()=>{const k=Math.pow(2,Math.min(combo,8)/6);tone(880*k,.1,'square',.1);tone(1320*k,.14,'square',.08,1,'sfx',.07);},
  heart:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.15,'triangle',.12,1,'sfx',i*.07,1)),check:()=>[392,523,659].forEach((f,i)=>tone(f,.2,'triangle',.12,1,'sfx',i*.1,1)),
  roar:()=>{tone(90,.9,'sawtooth',.3,.4,'sfx',0,1);noise(.9,500,.25,'lowpass',.3);},slam:()=>{tone(60,.5,'sine',.5,.4,'sfx',0,1);noise(.4,300,.3);},
- fire:()=>noise(.35,2000,.14,'bandpass',.3),ecto:()=>tone(500,.4,'sine',.1,.5),ui:()=>tone(660,.06,'square',.08),
+ fire:()=>noise(.35,2000,.14,'bandpass',.3),ecto:()=>tone(500,.4,'sine',.1,.5),dodge:()=>noise(.18,2600,.12,'bandpass',.3),alert:()=>{tone(900,.1,'square',.09,1.4);tone(1250,.1,'square',.07,1.2,'sfx',.09);},
+ e_orc:()=>{tone(110,.3,'sawtooth',.13,.7);noise(.2,500,.06);},e_archer:()=>tone(160,.22,'sawtooth',.1,.8),e_brute:()=>{tone(75,.45,'sawtooth',.17,.6);noise(.3,300,.08);},
+ e_snake:()=>noise(.5,5500,.07,'highpass'),e_bat:()=>{tone(2600,.09,'square',.05,1.3);tone(3000,.08,'square',.04,1.2,'sfx',.1);},
+ e_spider:()=>{noise(.06,4000,.07,'bandpass');noise(.06,4200,.06,'bandpass',0,'sfx',.09);noise(.06,3800,.06,'bandpass',0,'sfx',.18);},
+ e_goblin:()=>{for(let i=0;i<3;i++)tone(900+i*120,.07,'square',.06,1.3,'sfx',i*.09);},e_warg:()=>tone(260,.6,'sawtooth',.14,.5),e_golem:()=>{tone(55,.5,'sine',.25,.7);noise(.3,250,.12);},e_ghost:()=>{tone(420,.8,'sine',.07,.6);tone(430,.8,'sine',.06,.6,'sfx',.05);},
+ ui:()=>tone(660,.06,'square',.08),
+ stepH:()=>{noise(.09,300,.14);tone(70,.12,'sine',.25,.5);},
+ v_elf:()=>{tone(700,.22,'triangle',.14,1.5,'sfx',0,1);tone(1050,.2,'sine',.08,1.3,'sfx',.02,1);},v_dwarf:()=>{tone(130,.3,'sawtooth',.2,.7,'sfx',0,1);tone(190,.25,'square',.06,.7,'sfx',.02,1);},
+ v_hobbit:()=>{tone(900,.14,'triangle',.14,1.7,'sfx',0,1);tone(1200,.1,'triangle',.08,1.4,'sfx',.1,1);},v_human:()=>{tone(260,.25,'sawtooth',.16,.8,'sfx',0,1);tone(390,.2,'triangle',.08,.8,'sfx',.02,1);},
+ v_centaur:()=>{tone(480,.4,'sawtooth',.14,1.6,'sfx',0,1);tone(620,.35,'triangle',.08,1.5,'sfx',.05,1);},v_minotaur:()=>{tone(85,.6,'sawtooth',.26,.6,'sfx',0,1);noise(.5,350,.12);},
  win:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.15,1,'sfx',i*.12,1)),lose:()=>[392,330,262,196].forEach((f,i)=>tone(f,.3,'sawtooth',.12,1,'sfx',i*.2,1))};
 function sfx(n,x){if(!ctx||!R[n])return;pos=x===undefined?null:x;try{R[n]();}finally{pos=null;}}
 // ---- Música: secuenciador generativo con semilla fija (bucle de 32 pasos), una pieza por pantalla ----
@@ -66,6 +75,7 @@ for(const e of['pointerdown','keydown','touchend'])addEventListener(e,()=>{init(
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;document.hidden?ctx.suspend():ctx.resume();});
 export const audio={init,music,sfx,amb:ambStart,intensity:v=>{inten=v;},cam:x=>{camX=x;},
   coin(){const n=ctx?ctx.currentTime:0;combo=n-comboT<1?combo+1:0;comboT=n;sfx('coin');},
+  ice(v){icy=v;},
   under(v){if(!ctx||v===under)return;under=v;lp.frequency.setTargetAtTime(v?600:20000,ctx.currentTime,.05);},
   duck(v){if(bus.music)bus.music.gain.setTargetAtTime(vol.music*(v?.3:1),ctx.currentTime,.1);},
   mute(){muted=!muted;if(master)master.gain.value=muted?0:1;return muted;},
